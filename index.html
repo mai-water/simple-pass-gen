@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Generator</title>
+
+  <link rel="icon" href="https://i.imgur.com/8zK0jLq.png" type="image/png">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --card: #111827;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --accent: #6366f1;
+      --accent-dark: #4f46e5;
+      --border: #1e293b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    /* Фон с пейзажем */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('https://images.stockcake.com/public/f/0/7/f0752b1a-eb18-448e-b421-953f2b9c1b06/misty-mountain-twilight-stockcake.jpg') center/cover no-repeat;
+      filter: brightness(0.35) contrast(1.15) saturate(0.75);
+      z-index: -2;
+    }
+
+    /* Тёмный оверлей */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(10,14,23,0.65) 0%, rgba(10,14,23,0.85) 60%, rgba(10,14,23,0.95) 100%);
+      z-index: -1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.6rem;
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+
+    .checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-dim);
+      font-size: 1rem;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+    }
+
+    .generate-btn {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      margin: 2rem auto;
+      padding: 14px;
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: white;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .generate-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(99,102,241,0.35);
+    }
+
+    #result {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.6rem;
+      min-height: 180px;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #e2e8f0;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.4s ease;
+    }
+
+    #result.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .copy-btn {
+      display: none;
+      margin: 1.5rem auto 0;
+      padding: 12px 36px;
+      font-size: 1.05rem;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(99,102,241,0.1);
+      color: white;
+    }
+
+    /* Частицы */
+    canvas#particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2.2rem; }
+      .card { padding: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+  <div class="header">
+    <h1>Password Generator</h1>
+    <div class="subtitle">Secure & random passwords — simple and clean</div>
+  </div>
+
+  <div class="card">
+    <div class="form-grid">
+      <div>
+        <label>Number of passwords (1–50)</label>
+        <input type="number" id="count" value="10" min="1" max="50">
+      </div>
+      <div>
+        <label>Password length (8–20)</label>
+        <input type="number" id="length" value="16" min="8" max="20">
+      </div>
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="special"> <!-- Убрано checked! -->
+        <label for="special">Include special characters</label>
+      </div>
+    </div>
+
+    <button class="generate-btn" onclick="generate()">Generate</button>
+  </div>
+
+  <div id="result"></div>
+  <button class="copy-btn" id="copyBtn" onclick="copyResult()">Copy all</button>
+</div>
+
+<script>
+// Частицы (без изменений)
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+const particleCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 12000));
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.8 + 0.4;
+    this.speedX = (Math.random() - 0.5) * 0.2;
+    this.speedY = (Math.random() - 0.5) * 0.2;
+    this.opacity = Math.random() * 0.4 + 0.15;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+  }
+  draw() {
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = '#c7d2fe';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < particleCount; i++) {
+  particles.push(new Particle());
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Генератор паролей
+const letters_lower = "abcdefghijklmnopqrstuvwxyz";
+const letters_upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const digits = "0123456789";
+const special = "!@#$%^&*()_+-=[]{}|;:,.<>?/~";
+
+function randomChoice(str) {
+  return str[Math.floor(Math.random() * str.length)];
+}
+
+function generatePassword(length, useSpecial) {
+  let charset = letters_lower + letters_upper + digits;
+  if (useSpecial) charset += special;
+
+  let password = [];
+
+  // Гарантируем хотя бы по одному символу каждого типа, если длина позволяет
+  if (length >= 4) {
+    password.push(randomChoice(letters_lower));
+    password.push(randomChoice(letters_upper));
+    password.push(randomChoice(digits));
+    if (useSpecial) password.push(randomChoice(special));
+  }
+
+  const remaining = length - password.length;
+  for (let i = 0; i < remaining; i++) {
+    password.push(randomChoice(charset));
+  }
+
+  // Перемешиваем
+  password.sort(() => Math.random() - 0.5);
+  return password.join("");
+}
+
+function generate() {
+  const count   = Math.min(50, Math.max(1,  parseInt(document.getElementById("count").value)  || 10));
+  const length  = Math.min(20, Math.max(8,  parseInt(document.getElementById("length").value) || 16));
+  const special = document.getElementById("special").checked;
+
+  const passwords = [];
+  for (let i = 0; i < count; i++) {
+    passwords.push(generatePassword(length, special));
+  }
+
+  const resultEl = document.getElementById("result");
+  resultEl.textContent = passwords.join("\n");
+  resultEl.classList.add("visible");
+
+  document.getElementById("copyBtn").style.display = "block";
+}
+
+function copyResult() {
+  const text = document.getElementById("result").textContent;
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Passwords copied to clipboard"))
+    .catch(() => alert("Failed to copy"));
+}
+</script>
+</body>
+</html>
